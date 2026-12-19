@@ -52,7 +52,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="relative z-20 border-b border-border bg-background">
+    <header className="sticky top-0 z-50 border-b border-border bg-background">
       <div className="hidden bg-primary text-primary-foreground sm:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-2 text-[11px] font-medium tracking-wide">
           <p>Good things deserve a second home.</p>
