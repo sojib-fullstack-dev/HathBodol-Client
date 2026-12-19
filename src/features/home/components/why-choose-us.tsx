@@ -1,12 +1,13 @@
 import { ArrowUpRight, HeartHandshake } from "lucide-react";
 import Link from "next/link";
+import { Reveal } from "@/components/motion/reveal";
 import { homeBenefits } from "../data/home-data";
 
 export default function WhyChooseUs() {
   return (
     <section className="bg-background py-16 sm:py-20">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-        <div className="flex flex-col items-start justify-center">
+        <Reveal className="flex flex-col items-start justify-center">
           <span className="grid size-12 place-items-center rounded-2xl bg-[#e6ede5] text-primary">
             <HeartHandshake aria-hidden="true" size={23} />
           </span>
@@ -24,28 +25,33 @@ export default function WhyChooseUs() {
           >
             Get to know us <ArrowUpRight aria-hidden="true" size={16} />
           </Link>
-        </div>
+        </Reveal>
 
         <div className="grid gap-3 sm:grid-cols-2">
           {homeBenefits.map((benefit, index) => {
             const Icon = benefit.icon;
             return (
-              <article
+              <Reveal
                 key={benefit.title}
-                className={`rounded-2xl border border-border p-5 transition hover:border-primary/25 hover:shadow-md ${
-                  index === 4 ? "sm:col-span-2 sm:flex sm:items-center sm:gap-5" : ""
-                }`}
+                delay={index * 0.06}
+                className={index === 4 ? "sm:col-span-2" : ""}
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f0eee6] text-primary">
-                  <Icon aria-hidden="true" size={19} strokeWidth={1.9} />
-                </span>
-                <div className={index === 4 ? "mt-4 sm:mt-0" : "mt-4"}>
-                  <h3 className="font-semibold tracking-tight text-foreground">{benefit.title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-                    {benefit.description}
-                  </p>
-                </div>
-              </article>
+                <article
+                  className={`h-full rounded-2xl border border-border p-5 transition hover:border-primary/25 hover:shadow-md ${
+                    index === 4 ? "sm:flex sm:items-center sm:gap-5" : ""
+                  }`}
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f0eee6] text-primary">
+                    <Icon aria-hidden="true" size={19} strokeWidth={1.9} />
+                  </span>
+                  <div className={index === 4 ? "mt-4 sm:mt-0" : "mt-4"}>
+                    <h3 className="font-semibold tracking-tight text-foreground">{benefit.title}</h3>
+                    <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+                      {benefit.description}
+                    </p>
+                  </div>
+                </article>
+              </Reveal>
             );
           })}
         </div>

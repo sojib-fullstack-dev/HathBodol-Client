@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Leaf, Sparkles } from "lucide-react";
 
 export default function HeroSection() {
@@ -22,7 +25,12 @@ export default function HeroSection() {
       />
 
       <div className="mx-auto flex min-h-[600px] max-w-7xl items-center px-5 py-20 sm:min-h-[660px] sm:px-6 sm:py-24">
-        <div className="relative z-10 max-w-2xl">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: "easeOut" }}
+          className="relative z-10 max-w-2xl"
+        >
           <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#122b20]/60 px-3.5 py-2 text-xs font-semibold tracking-wide text-[#ffe0b6] shadow-sm backdrop-blur-md">
             <Leaf aria-hidden="true" size={15} />
             THE MARKETPLACE FOR PRE-LOVED GOODS
@@ -59,7 +67,7 @@ export default function HeroSection() {
               Great second lives.
             </span>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

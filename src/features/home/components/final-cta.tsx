@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CreditCard, PackageCheck, ShieldCheck, Sparkles, Tag } from "lucide-react";
+import { Reveal } from "@/components/motion/reveal";
 
 const ctaHighlights = [
   {
@@ -37,7 +38,7 @@ export default function FinalCta() {
           className="absolute -bottom-32 right-20 size-64 rounded-full border border-white/10"
         />
         <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-          <div className="max-w-2xl">
+          <Reveal className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/85">
               <Sparkles aria-hidden="true" size={14} /> Your next good thing is out there
             </span>
@@ -62,20 +63,21 @@ export default function FinalCta() {
                 Start selling
               </Link>
             </div>
-          </div>
+          </Reveal>
 
           <div className="grid gap-3.5 sm:grid-cols-2">
-            {ctaHighlights.map(({ icon: Icon, title, description }) => (
-              <div
-                key={title}
-                className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm transition hover:bg-white/15"
-              >
-                <span className="inline-grid size-9 place-items-center rounded-xl bg-[#f4e9d8]/15 text-[#ffc17f]">
-                  <Icon aria-hidden="true" size={18} />
-                </span>
-                <h3 className="mt-3 text-sm font-semibold text-white">{title}</h3>
-                <p className="mt-1 text-xs leading-5 text-white/75">{description}</p>
-              </div>
+            {ctaHighlights.map(({ icon: Icon, title, description }, index) => (
+              <Reveal key={title} delay={index * 0.08}>
+                <div
+                  className="h-full rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm transition hover:bg-white/15"
+                >
+                  <span className="inline-grid size-9 place-items-center rounded-xl bg-[#f4e9d8]/15 text-[#ffc17f]">
+                    <Icon aria-hidden="true" size={18} />
+                  </span>
+                  <h3 className="mt-3 text-sm font-semibold text-white">{title}</h3>
+                  <p className="mt-1 text-xs leading-5 text-white/75">{description}</p>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>

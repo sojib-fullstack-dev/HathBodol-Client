@@ -1,28 +1,31 @@
 import { Star } from "lucide-react";
+import { Reveal } from "@/components/motion/reveal";
 import { homeTestimonials } from "../data/home-data";
 
 export default function TestimonialsSection() {
   return (
     <section className="bg-[#f0eee6] py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-6">
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-bold tracking-[0.18em] text-[#a35f42]">GOOD WORDS TRAVEL</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.055em] text-foreground sm:text-4xl">
-              A little love from the community
-            </h2>
+        <Reveal>
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-bold tracking-[0.18em] text-[#a35f42]">GOOD WORDS TRAVEL</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.055em] text-foreground sm:text-4xl">
+                A little love from the community
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm leading-6 text-muted-foreground">
+              Small stories about finding, sharing, and making room for what comes next.
+            </p>
           </div>
-          <p className="max-w-sm text-sm leading-6 text-muted-foreground">
-            Small stories about finding, sharing, and making room for what comes next.
-          </p>
-        </div>
+        </Reveal>
 
         <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-3">
-          {homeTestimonials.map((testimonial) => (
-            <figure
-              key={testimonial.name}
-              className="flex h-full flex-col rounded-2xl border border-black/5 bg-background p-5 sm:p-6"
-            >
+          {homeTestimonials.map((testimonial, index) => (
+            <Reveal key={testimonial.name} delay={index * 0.08} className="h-full">
+              <figure
+                className="flex h-full flex-col rounded-2xl border border-black/5 bg-background p-5 sm:p-6"
+              >
               <div
                 role="img"
                 aria-label="5 out of 5 stars"
@@ -49,7 +52,8 @@ export default function TestimonialsSection() {
                   </span>
                 </span>
               </figcaption>
-            </figure>
+              </figure>
+            </Reveal>
           ))}
         </div>
         <p className="mt-4 text-xs text-muted-foreground">

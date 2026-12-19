@@ -1,35 +1,38 @@
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
+import { Reveal } from "@/components/motion/reveal";
 import { featuredListings } from "../data/home-data";
 
 export default function FeaturedListings() {
   return (
     <section id="featured-listings" className="bg-background py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-6">
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-bold tracking-[0.18em] text-[#a35f42]">FOUND A GOOD ONE</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.055em] text-foreground sm:text-4xl">
-              Finds worth passing on
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
-              A few well-loved things, looking for their next chapter.
-            </p>
+        <Reveal>
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-bold tracking-[0.18em] text-[#a35f42]">FOUND A GOOD ONE</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.055em] text-foreground sm:text-4xl">
+                Finds worth passing on
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
+                A few well-loved things, looking for their next chapter.
+              </p>
+            </div>
+            <Link
+              href="/browse"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:gap-3"
+            >
+              Browse all listings <ArrowRight aria-hidden="true" size={16} />
+            </Link>
           </div>
-          <Link
-            href="/browse"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:gap-3"
-          >
-            Browse all listings <ArrowRight aria-hidden="true" size={16} />
-          </Link>
-        </div>
+        </Reveal>
 
         <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredListings.map((listing) => (
-            <article
-              key={listing.id}
-              className="group overflow-hidden rounded-2xl border border-border bg-white transition duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_-28px_rgba(30,57,41,0.45)]"
-            >
+          {featuredListings.map((listing, index) => (
+            <Reveal key={listing.id} delay={index * 0.08}>
+              <article
+                className="group overflow-hidden rounded-2xl border border-border bg-white transition duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_-28px_rgba(30,57,41,0.45)]"
+              >
               <Link
                 href={`/listings/${listing.id}`}
                 className="relative block aspect-[1.22] overflow-hidden bg-[#e8e4da] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary"
@@ -74,6 +77,7 @@ export default function FeaturedListings() {
                 </div>
               </div>
             </article>
+            </Reveal>
           ))}
         </div>
       </div>
