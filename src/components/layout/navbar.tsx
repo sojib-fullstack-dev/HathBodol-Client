@@ -78,13 +78,13 @@ export default function Navbar() {
         <div className="ml-auto hidden items-center gap-3 lg:flex xl:ml-0">
           <SearchForm />
           <Link
-            href="/login"
+            href="/sign-in"
             className="whitespace-nowrap px-2 py-2 text-sm font-semibold text-foreground transition hover:text-primary"
           >
             Log in
           </Link>
           <Link
-            href="/register"
+            href="/sign-up"
             className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Join the community <ArrowRight aria-hidden="true" size={15} />
@@ -124,14 +124,14 @@ export default function Navbar() {
             </div>
             <div className="mt-4 flex gap-3">
               <Link
-                href="/login"
+                href="/sign-in"
                 onClick={closeMenu}
                 className="flex-1 rounded-full border border-border px-4 py-2.5 text-center text-sm font-semibold"
               >
                 Log in
               </Link>
               <Link
-                href="/register"
+                href="/sign-up"
                 onClick={closeMenu}
                 className="flex-1 rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
               >
