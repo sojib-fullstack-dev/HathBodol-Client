@@ -2,8 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Heart, ShieldCheck, Sparkles } from "lucide-react";
 import BrandMark from "@/components/layout/brand-mark";
+import { toast } from "@/components/ui/toast";
+import { authClient } from "@/lib/auth-client";
 
 function GoogleIcon() {
   return (
@@ -29,19 +32,72 @@ function GoogleIcon() {
 }
 
 export default function SignInPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSignIn = (e: FormEvent<HTMLFormElement>) => {
-         e.preventDefault();
-         const formData = new FormData(e.currentTarget);
-         const data=Object.fromEntries(formData.entries());
-         console.log(data)
+  const handleSignIn = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsSubmitting(true);
 
-   
+    const formData = new FormData(e.currentTarget);
+
+    try {
+      const { error } = await authClient.signIn.email({
+        email: String(formData.get("email") ?? ""),
+        password: String(formData.get("password") ?? ""),
+        rememberMe: formData.get("remember") === "on",
+      });
+
+      if (error) {
+        toast.add({
+          title: "Sign in failed",
+          description: error.message ?? "Check your email and password.",
+          type: "error",
+        });
+        return;
+      }
+
+      toast.add({ title: "Welcome back", description: "You are signed in.", type: "success" });
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      toast.add({
+        title: "Sign in failed",
+        description: error instanceof Error ? error.message : "Unable to sign in right now.",
+        type: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleGoogleSignIn = () => {
-    // TODO: I will implement Google sign-in functionality later.
+  const handleGoogleSignIn = async () => {
+    setIsSubmitting(true);
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: window.location.origin,
+        errorCallbackURL: `${window.location.origin}/sign-in`,
+      });
+
+      if (error) {
+        toast.add({
+          title: "Google sign-in failed",
+          description: error.message ?? "Please try again.",
+          type: "error",
+        });
+      }
+    } catch (error) {
+      toast.add({
+        title: "Google sign-in failed",
+        description: error instanceof Error ? error.message : "Please try again.",
+        type: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -135,12 +191,19 @@ export default function SignInPage() {
                   <label htmlFor="password" className="text-sm font-medium text-foreground">
                     Password
                   </label>
-                  <Link
-                    href="/forgot-password"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      toast.add({
+                        title: "Coming soon",
+                        description: "Password recovery is not available yet.",
+                        type: "info",
+                      })
+                    }
                     className="text-xs font-semibold text-primary transition hover:text-[#a95132] sm:text-sm"
                   >
                     Forgot password?
-                  </Link>
+                  </button>
                 </div>
                 <div className="relative">
                   <input
@@ -175,9 +238,10 @@ export default function SignInPage() {
 
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                Sign In <ArrowRight aria-hidden="true" size={17} />
+                {isSubmitting ? "Signing in..." : "Sign In"} <ArrowRight aria-hidden="true" size={17} />
               </button>
             </form>
 
@@ -189,11 +253,12 @@ export default function SignInPage() {
 
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={handleGoogleSignIn}
               className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-white px-5 text-sm font-semibold text-foreground shadow-sm transition hover:border-primary/30 hover:bg-[#fcfbf8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <GoogleIcon />
-              Continue with Google
+              {isSubmitting ? "Connecting to Google..." : "Continue with Google"}
             </button>
 
             <p className="mt-7 text-center text-sm text-muted-foreground">

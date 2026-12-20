@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Menu, Search, X } from "lucide-react";
+import UserMenu from "./user-menu";
+import { authClient } from "@/lib/auth-client";
 import BrandMark from "./brand-mark";
 
 const navigationLinks = [
@@ -46,6 +48,7 @@ function SearchForm({ mobile = false }: { mobile?: boolean }) {
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { data: session, isPending } = authClient.useSession();
 
   function closeMenu() {
     setMenuOpen(false);
@@ -77,18 +80,29 @@ export default function Navbar() {
 
         <div className="ml-auto hidden items-center gap-3 lg:flex xl:ml-0">
           <SearchForm />
-          <Link
-            href="/sign-in"
-            className="whitespace-nowrap px-2 py-2 text-sm font-semibold text-foreground transition hover:text-primary"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/sign-up"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            Join the community <ArrowRight aria-hidden="true" size={15} />
-          </Link>
+          {session ? (
+            <UserMenu
+              name={session.user.name}
+              image={session.user.image}
+              role={session.user.role}
+              accountType={session.user.accountType}
+            />
+          ) : !isPending ? (
+            <>
+              <Link
+                href="/sign-in"
+                className="whitespace-nowrap px-2 py-2 text-sm font-semibold text-foreground transition hover:text-primary"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/sign-up"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                Join the community <ArrowRight aria-hidden="true" size={15} />
+              </Link>
+            </>
+          ) : null}
         </div>
 
         <button
@@ -122,21 +136,33 @@ export default function Navbar() {
             <div className="mt-4">
               <SearchForm mobile />
             </div>
-            <div className="mt-4 flex gap-3">
-              <Link
-                href="/sign-in"
-                onClick={closeMenu}
-                className="flex-1 rounded-full border border-border px-4 py-2.5 text-center text-sm font-semibold"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/sign-up"
-                onClick={closeMenu}
-                className="flex-1 rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
-              >
-                Register
-              </Link>
+            <div className="mt-4">
+              {session ? (
+                <UserMenu
+                  name={session.user.name}
+                  image={session.user.image}
+                  role={session.user.role}
+                  accountType={session.user.accountType}
+                  className="w-full"
+                />
+              ) : !isPending ? (
+                <div className="flex gap-3">
+                  <Link
+                    href="/sign-in"
+                    onClick={closeMenu}
+                    className="flex-1 rounded-full border border-border px-4 py-2.5 text-center text-sm font-semibold"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/sign-up"
+                    onClick={closeMenu}
+                    className="flex-1 rounded-full bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
+                  >
+                    Register
+                  </Link>
+                </div>
+              ) : null}
             </div>
           </nav>
         </div>

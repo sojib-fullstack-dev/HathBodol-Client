@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Eye,
@@ -13,6 +14,8 @@ import {
   Store,
 } from "lucide-react";
 import BrandMark from "@/components/layout/brand-mark";
+import { toast } from "@/components/ui/toast";
+import { authClient } from "@/lib/auth-client";
 
 function GoogleIcon() {
   return (
@@ -38,21 +41,87 @@ function GoogleIcon() {
 }
 
 export default function SignUpPage() {
+  const router = useRouter();
   const [accountType, setAccountType] = useState<"buyer" | "seller">("buyer");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSignUp = (e: FormEvent<HTMLFormElement>) => {
+  const handleSignUp = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-       e.preventDefault();
-         const formData = new FormData(e.currentTarget);
-         const data=Object.fromEntries(formData.entries());
-         console.log(data)
+    const formData = new FormData(e.currentTarget);
+    const password = String(formData.get("password") ?? "");
+    const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+    if (password !== confirmPassword) {
+      toast.add({
+        title: "Passwords do not match",
+        description: "Please enter the same password in both fields.",
+        type: "error",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const { error } = await authClient.signUp.email({
+        name: String(formData.get("name") ?? ""),
+        email: String(formData.get("email") ?? ""),
+        password,
+        accountType,
+      });
+
+      if (error) {
+        toast.add({
+          title: "Sign up failed",
+          description: error.message ?? "Unable to create your account.",
+          type: "error",
+        });
+        return;
+      }
+
+      toast.add({ title: "Account created", description: "Welcome to HathBodol.", type: "success" });
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      toast.add({
+        title: "Sign up failed",
+        description: error instanceof Error ? error.message : "Unable to create your account right now.",
+        type: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleGoogleSignUp = () => {
-    // TODO: I will implement Google sign-up functionality later.
+  const handleGoogleSignUp = async () => {
+    setIsSubmitting(true);
+
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: window.location.origin,
+        errorCallbackURL: `${window.location.origin}/sign-up`,
+        additionalData: { accountType },
+      });
+
+      if (error) {
+        toast.add({
+          title: "Google sign-up failed",
+          description: error.message ?? "Please try again.",
+          type: "error",
+        });
+      }
+    } catch (error) {
+      toast.add({
+        title: "Google sign-up failed",
+        description: error instanceof Error ? error.message : "Please try again.",
+        type: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -169,6 +238,7 @@ export default function SignUpPage() {
                       autoComplete="new-password"
                       placeholder="Create a password"
                       required
+                      minLength={8}
                       className="h-12 w-full rounded-xl border border-border bg-white py-3 pl-4 pr-11 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary/60 focus:ring-4 focus:ring-primary/10"
                     />
                     <button
@@ -195,6 +265,7 @@ export default function SignUpPage() {
                       autoComplete="new-password"
                       placeholder="Enter it again"
                       required
+                      minLength={8}
                       className="h-12 w-full rounded-xl border border-border bg-white py-3 pl-4 pr-11 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary/60 focus:ring-4 focus:ring-primary/10"
                     />
                     <button
@@ -278,9 +349,10 @@ export default function SignUpPage() {
 
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                Create Account <ArrowRight aria-hidden="true" size={17} />
+                {isSubmitting ? "Creating account..." : "Create Account"} <ArrowRight aria-hidden="true" size={17} />
               </button>
             </form>
 
@@ -292,11 +364,12 @@ export default function SignUpPage() {
 
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={handleGoogleSignUp}
               className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-white px-5 text-sm font-semibold text-foreground shadow-sm transition hover:border-primary/30 hover:bg-[#fcfbf8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <GoogleIcon />
-              Continue with Google
+              {isSubmitting ? "Connecting to Google..." : "Continue with Google"}
             </button>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
