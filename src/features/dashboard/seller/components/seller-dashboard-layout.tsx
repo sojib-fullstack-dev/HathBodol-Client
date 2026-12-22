@@ -7,7 +7,6 @@ import {
   PackagePlus,
   Settings,
   ShoppingBag,
-  Star,
   Store,
 } from "lucide-react";
 import {
@@ -17,12 +16,12 @@ import {
 
 const navigationItems: DashboardNavigationItem[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/dashboard/seller" },
-  { label: "My Listings", icon: Store },
-  { label: "Add New Listing", icon: PackagePlus },
-  { label: "Orders", icon: ShoppingBag },
-  { label: "Sales History", icon: ClipboardList },
-  { label: "Reviews", icon: Star },
-  { label: "Profile Settings", icon: Settings },
+  { label: "Application", icon: ClipboardList, href: "/dashboard/seller/application" },
+  { label: "My Listings", icon: Store, href: "/dashboard/seller/listings" },
+  { label: "Add New Listing", icon: PackagePlus, href: "/dashboard/seller/listings/new" },
+  { label: "Orders", icon: ShoppingBag, href: "/dashboard/seller/orders" },
+  { label: "Sales History", icon: ClipboardList, href: "/dashboard/seller/sales" },
+  { label: "Profile Settings", icon: Settings, href: "/dashboard/profile" },
 ];
 
 export default function SellerDashboardLayout({

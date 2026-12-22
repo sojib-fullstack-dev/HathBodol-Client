@@ -15,6 +15,7 @@ type SellerApplication = {
   sellerStatus: SellerStatus;
   businessName?: string;
   businessDescription?: string;
+  hasDocument: boolean;
   phone?: string;
   address?: string;
   createdAt?: string;
@@ -82,13 +83,21 @@ export default function SellerApplicationsPage() {
   }, [selectedStatus]);
 
   useEffect(() => {
-    void loadApplications();
+    void Promise.resolve().then(loadApplications);
   }, [loadApplications]);
 
   async function updateApplication(
     application: SellerApplication,
     status: "approved" | "rejected",
   ) {
+    if (status === "approved" && !application.hasDocument) {
+      toast.add({
+        title: "Identity document required",
+        description: "The applicant must upload an identity document before approval.",
+        type: "error",
+      });
+      return;
+    }
     const action = status === "approved" ? "approve" : "reject";
     if (!window.confirm(`Are you sure you want to ${action} ${application.name}?`)) {
       return;
@@ -198,6 +207,7 @@ export default function SellerApplicationsPage() {
                 <tr>
                   <th className="px-5 py-4">Applicant</th>
                   <th className="px-5 py-4">Business</th>
+                  <th className="px-5 py-4">Identity document</th>
                   <th className="px-5 py-4">Submitted</th>
                   <th className="px-5 py-4">Status</th>
                   <th className="px-5 py-4 text-right">Actions</th>
@@ -232,6 +242,11 @@ export default function SellerApplicationsPage() {
                     <td className="px-5 py-4 text-xs text-[#68746a]">
                       {application.businessName || "Not provided"}
                     </td>
+                    <td className="px-5 py-4 text-xs">
+                      <span className={application.hasDocument ? "text-[#397248]" : "text-[#9a5c48]"}>
+                        {application.hasDocument ? "Uploaded" : "Not uploaded"}
+                      </span>
+                    </td>
                     <td className="px-5 py-4 text-xs text-[#68746a]">
                       {application.createdAt
                         ? new Date(application.createdAt).toLocaleDateString()
@@ -259,8 +274,8 @@ export default function SellerApplicationsPage() {
                             <button
                               type="button"
                               onClick={() => void updateApplication(application, "approved")}
-                              disabled={isUpdating}
-                              className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-60"
+                              disabled={isUpdating || !application.hasDocument}
+                              className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40"
                               aria-label={`Approve ${application.name}`}
                             >
                               <Check aria-hidden="true" size={16} />
@@ -359,6 +374,21 @@ export default function SellerApplicationsPage() {
                   {selectedApplication.address || "Not provided"}
                 </dd>
               </div>
+              <div className="sm:col-span-2">
+                <dt className="text-xs text-[#92978f]">Identity document</dt>
+                <dd className="mt-1">
+                  {selectedApplication.hasDocument ? (
+                    <a
+                      href={`${apiUrl}/api/v1/admin/seller-applications/${selectedApplication.id}/document`}
+                      className="font-semibold text-primary underline underline-offset-2"
+                    >
+                      Download private document
+                    </a>
+                  ) : (
+                    <span className="text-[#9a5c48]">Not uploaded</span>
+                  )}
+                </dd>
+              </div>
             </dl>
 
             {selectedApplication.sellerStatus === "pending" ? (
@@ -374,8 +404,8 @@ export default function SellerApplicationsPage() {
                 <button
                   type="button"
                   onClick={() => void updateApplication(selectedApplication, "approved")}
-                  disabled={isUpdating}
-                  className="h-10 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+                  disabled={isUpdating || !selectedApplication.hasDocument}
+                  className="h-10 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Approve
                 </button>
