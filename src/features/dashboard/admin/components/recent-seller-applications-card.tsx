@@ -28,7 +28,7 @@ export default function RecentSellerApplicationsCard() {
     const loadApplications = async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"}/api/v1/sellers/applications?status=pending`,
+          `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"}/api/v1/admin/seller-applications?status=pending`,
           { credentials: "include" },
         );
         const data = await readApiResponse<SellerApplicationSummary[]>(response);

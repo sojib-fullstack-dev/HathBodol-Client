@@ -57,7 +57,7 @@ export default function SellerApplicationsPage() {
     try {
       const query = selectedStatus === "all" ? "" : `?status=${selectedStatus}`;
       const response = await fetch(
-        `${apiUrl}/api/v1/sellers/applications${query}`,
+        `${apiUrl}/api/v1/admin/seller-applications${query}`,
         { credentials: "include" },
       );
       const data = await readApiResponse<
@@ -97,7 +97,7 @@ export default function SellerApplicationsPage() {
     setIsUpdating(true);
     try {
       const response = await fetch(
-        `${apiUrl}/api/v1/sellers/applications/${application.id}/status`,
+        `${apiUrl}/api/v1/admin/seller-applications/${application.id}/status`,
         {
           method: "PATCH",
           credentials: "include",
