@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import {
   Avatar,
   AvatarFallback,
@@ -43,6 +43,12 @@ export default function UserMenu({
       : accountType === "seller"
         ? "Seller"
         : "Buyer";
+  const dashboardHref =
+    role === "admin"
+      ? "/dashboard/admin"
+      : role === "seller" || accountType === "seller"
+        ? "/dashboard/seller"
+        : "/dashboard/buyer";
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -97,9 +103,18 @@ export default function UserMenu({
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
+          <UserRound aria-hidden="true" />
+          My Profile
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push(dashboardHref)}>
+          <LayoutDashboard aria-hidden="true" />
+          Dashboard
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem disabled={isSigningOut} onClick={handleSignOut}>
           <LogOut aria-hidden="true" />
-          {isSigningOut ? "Signing out..." : "Sign out"}
+          {isSigningOut ? "Signing out..." : "Sign Out"}
         </DropdownMenuItem>
         
       </DropdownMenuContent>

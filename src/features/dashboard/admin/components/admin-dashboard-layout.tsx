@@ -1,0 +1,48 @@
+"use client";
+
+import type { ReactNode } from "react";
+import {
+  CreditCard,
+  LayoutDashboard,
+  Package,
+  Settings,
+  ShoppingCart,
+  Star,
+  Store,
+  Tags,
+  UsersRound,
+} from "lucide-react";
+import {
+  DashboardLayout,
+  type DashboardNavigationItem,
+} from "@/features/dashboard/shared/components/dashboard-shell";
+
+const navigationItems: DashboardNavigationItem[] = [
+  { label: "Overview", icon: LayoutDashboard, href: "/dashboard/admin" },
+  { label: "Users", icon: UsersRound },
+  { label: "Seller Applications", icon: Store },
+  { label: "Listings", icon: Package },
+  { label: "Categories", icon: Tags },
+  { label: "Orders", icon: ShoppingCart },
+  { label: "Payments", icon: CreditCard },
+  { label: "Reviews", icon: Star },
+  { label: "Settings", icon: Settings },
+];
+
+export default function AdminDashboardLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <DashboardLayout
+      dashboardHref="/dashboard/admin"
+      navigationItems={navigationItems}
+      navigationLabel="Admin dashboard navigation"
+      workspaceLabel="Admin workspace"
+      workspaceDescription="Management tools will appear here as they are added."
+    >
+      {children}
+    </DashboardLayout>
+  );
+}
