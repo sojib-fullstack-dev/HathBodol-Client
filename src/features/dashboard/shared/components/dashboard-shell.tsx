@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   ChevronDown,
@@ -62,6 +62,8 @@ function SidebarContent({
   onNavigate,
   onClose,
 }: SidebarContentProps) {
+  const pathname = usePathname();
+
   return (
     <>
       <div
@@ -102,25 +104,35 @@ function SidebarContent({
         aria-label={navigationLabel}
         className={`space-y-1 ${collapsed ? "px-2 pt-5" : "px-3"}`}
       >
-        {navigationItems.map(({ label, icon: Icon, href }) =>
-          href ? (
-            <Link
-              key={label}
-              href={href}
-              onClick={onNavigate}
-              aria-current="page"
-              aria-label={collapsed ? label : undefined}
-              title={collapsed ? label : undefined}
-              className={`flex items-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-sm shadow-[#1d4b37]/15 ${
-                collapsed
-                  ? "justify-center px-0 py-3"
-                  : "gap-3 px-3.5 py-3"
-              }`}
-            >
-              <Icon aria-hidden="true" size={18} strokeWidth={1.9} />
-              {!collapsed ? <span>{label}</span> : null}
-            </Link>
-          ) : (
+        {navigationItems.map(({ label, icon: Icon, href }) => {
+          if (href) {
+            const isActive = pathname === href;
+
+            return (
+              <Link
+                key={label}
+                href={href}
+                onClick={onNavigate}
+                aria-current={isActive ? "page" : undefined}
+                aria-label={collapsed ? label : undefined}
+                title={collapsed ? label : undefined}
+                className={`flex items-center rounded-xl text-sm transition ${
+                  isActive
+                    ? "bg-primary font-semibold text-primary-foreground shadow-sm shadow-[#1d4b37]/15"
+                    : "font-medium text-[#7b837a] hover:bg-[#f1f0e9]"
+                } ${
+                  collapsed
+                    ? "justify-center px-0 py-3"
+                    : "gap-3 px-3.5 py-3"
+                }`}
+              >
+                <Icon aria-hidden="true" size={18} strokeWidth={1.9} />
+                {!collapsed ? <span>{label}</span> : null}
+              </Link>
+            );
+          }
+
+          return (
             <div
               key={label}
               aria-disabled="true"
@@ -142,8 +154,8 @@ function SidebarContent({
                 </>
               ) : null}
             </div>
-          ),
-        )}
+          );
+        })}
       </nav>
 
       {!collapsed ? (

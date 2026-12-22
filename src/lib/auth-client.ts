@@ -9,6 +9,10 @@ export const authClient = createAuthClient({
         additionalFields: {
           accountType: { type: "string" };
           role: { type: "string"; input: false };
+          businessName: { type: "string" };
+          businessDescription: { type: "string" };
+          phone: { type: "string" };
+          address: { type: "string" };
         };
       };
     }>(),

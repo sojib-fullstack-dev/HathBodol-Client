@@ -70,6 +70,22 @@ export default function SignUpPage() {
         email: String(formData.get("email") ?? ""),
         password,
         accountType,
+        businessName:
+          accountType === "seller"
+            ? String(formData.get("businessName") ?? "").trim()
+            : "",
+        businessDescription:
+          accountType === "seller"
+            ? String(formData.get("businessDescription") ?? "").trim()
+            : "",
+        phone:
+          accountType === "seller"
+            ? String(formData.get("phone") ?? "").trim()
+            : "",
+        address:
+          accountType === "seller"
+            ? String(formData.get("address") ?? "").trim()
+            : "",
       });
 
       if (error) {
@@ -325,6 +341,60 @@ export default function SignUpPage() {
                   </label>
                 </div>
               </fieldset>
+
+              {accountType === "seller" ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="business-name" className="mb-2 block text-sm font-medium text-foreground">
+                      Business name
+                    </label>
+                    <input
+                      id="business-name"
+                      name="businessName"
+                      type="text"
+                      required
+                      placeholder="Your shop name"
+                      className="h-12 w-full rounded-xl border border-border bg-white px-4 text-sm text-foreground outline-none focus:border-primary/60 focus:ring-4 focus:ring-primary/10"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="phone" className="mb-2 block text-sm font-medium text-foreground">
+                      Phone number
+                    </label>
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      placeholder="Your phone number"
+                      className="h-12 w-full rounded-xl border border-border bg-white px-4 text-sm text-foreground outline-none focus:border-primary/60 focus:ring-4 focus:ring-primary/10"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="business-description" className="mb-2 block text-sm font-medium text-foreground">
+                      Business description
+                    </label>
+                    <textarea
+                      id="business-description"
+                      name="businessDescription"
+                      rows={3}
+                      placeholder="What will you sell?"
+                      className="w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-foreground outline-none focus:border-primary/60 focus:ring-4 focus:ring-primary/10"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="address" className="mb-2 block text-sm font-medium text-foreground">
+                      Business address
+                    </label>
+                    <input
+                      id="address"
+                      name="address"
+                      type="text"
+                      placeholder="Shop or pickup address"
+                      className="h-12 w-full rounded-xl border border-border bg-white px-4 text-sm text-foreground outline-none focus:border-primary/60 focus:ring-4 focus:ring-primary/10"
+                    />
+                  </div>
+                </div>
+              ) : null}
 
               <div className="flex gap-3 rounded-xl border border-[#e5e9dd] bg-[#f1f4ec] p-3.5 text-xs leading-5 text-[#536353]">
                 <ShieldCheck aria-hidden="true" size={17} className="mt-0.5 shrink-0 text-primary" />

@@ -1,7 +1,52 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Clock3 } from "lucide-react";
-import { recentSellerApplications } from "@/features/dashboard/admin/data/admin-dashboard-data";
+
+type SellerApplicationSummary = {
+  id: string;
+  name: string;
+  businessName?: string;
+  sellerStatus: "pending" | "approved" | "rejected";
+  createdAt?: string;
+};
+
+async function readApiResponse<T>(response: Response): Promise<T> {
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw new Error(`Server returned non-JSON data (HTTP ${response.status}).`);
+  }
+  return response.json() as Promise<T>;
+}
 
 export default function RecentSellerApplicationsCard() {
+  const [applications, setApplications] = useState<SellerApplicationSummary[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    const loadApplications = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"}/api/v1/sellers/applications?status=pending`,
+          { credentials: "include" },
+        );
+        const data = await readApiResponse<SellerApplicationSummary[]>(response);
+        if (!response.ok) {
+          throw new Error("Could not load pending seller applications.");
+        }
+        setApplications(data.slice(0, 3));
+      } catch (error) {
+        setErrorMessage(
+          error instanceof Error ? error.message : "Could not load applications.",
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    void loadApplications();
+  }, []);
+
   return (
     <section
       aria-labelledby="seller-applications-heading"
@@ -25,23 +70,33 @@ export default function RecentSellerApplicationsCard() {
       </div>
 
       <ul className="divide-y divide-[#f0eee8] px-5">
-        {recentSellerApplications.map((application) => (
+        {isLoading ? (
+          <li className="py-5 text-xs text-[#858c83]">Loading applications...</li>
+        ) : errorMessage ? (
+          <li className="py-5 text-xs text-[#965942]">{errorMessage}</li>
+        ) : applications.length === 0 ? (
+          <li className="py-5 text-xs text-[#858c83]">No pending applications.</li>
+        ) : applications.map((application) => (
           <li
-            key={application.name}
+            key={application.id}
             className="flex items-center gap-3 py-4"
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#edf0e8] text-[11px] font-semibold text-[#526c55]">
-              {application.initials}
+              {application.name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((part) => part.charAt(0).toUpperCase())
+                .join("") || "S"}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-xs font-semibold text-[#39483d]">
                 {application.name}
               </span>
               <span className="mt-1 block truncate text-[11px] text-[#858c83]">
-                {application.business}
+                {application.businessName || "Seller application"}
               </span>
               <span className="mt-1.5 block text-[10px] text-[#a0a49d]">
-                Submitted {application.submitted}
+                Submitted {application.createdAt ? new Date(application.createdAt).toLocaleDateString() : "Recently"}
               </span>
             </span>
             <span className="shrink-0 rounded-full bg-[#fff4df] px-2 py-1 text-[9px] font-semibold text-[#9b6b18]">
@@ -52,10 +107,13 @@ export default function RecentSellerApplicationsCard() {
       </ul>
 
       <div className="border-t border-[#eeece5] px-5 py-3.5">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
-          Application review coming soon
+        <Link
+          href="/dashboard/admin/seller-applications"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary"
+        >
+          Review applications
           <ArrowRight aria-hidden="true" size={14} />
-        </span>
+        </Link>
       </div>
     </section>
   );

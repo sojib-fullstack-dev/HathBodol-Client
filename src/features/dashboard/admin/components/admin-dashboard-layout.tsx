@@ -5,7 +5,6 @@ import {
   CreditCard,
   LayoutDashboard,
   Package,
-  Settings,
   ShoppingCart,
   Star,
   Store,
@@ -20,13 +19,12 @@ import {
 const navigationItems: DashboardNavigationItem[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/dashboard/admin" },
   { label: "Users", icon: UsersRound },
-  { label: "Seller Applications", icon: Store },
+  { label: "Seller Applications", icon: Store, href: "/dashboard/admin/seller-applications" },
   { label: "Listings", icon: Package },
   { label: "Categories", icon: Tags },
   { label: "Orders", icon: ShoppingCart },
   { label: "Payments", icon: CreditCard },
   { label: "Reviews", icon: Star },
-  { label: "Settings", icon: Settings },
 ];
 
 export default function AdminDashboardLayout({
