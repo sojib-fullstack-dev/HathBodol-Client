@@ -1,19 +1,21 @@
-import { Armchair, ArrowRight, House, ShoppingBag } from "lucide-react";
-import { buyerRecentWishlist } from "@/features/dashboard/buyer/data/buyer-activity-data";
+import { Heart } from "lucide-react";
 
-const wishlistIcons = {
-  home: House,
-  chair: Armchair,
-  bag: ShoppingBag,
-};
+function taka(value: number) {
+  return `৳ ${new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 }).format(value)}`;
+}
 
-const wishlistToneStyles = {
-  peach: "bg-[#f8ece5] text-[#b56d4c]",
-  sand: "bg-[#f2eddf] text-[#927845]",
-  green: "bg-[#eaf0e7] text-[#397248]",
-};
-
-export default function BuyerRecentWishlistCard() {
+export default function BuyerRecentWishlistCard({
+  count,
+  items,
+}: {
+  count: number;
+  items: {
+    id: string;
+    name: string;
+    seller: string;
+    price: number;
+  }[];
+}) {
   return (
     <section
       aria-labelledby="buyer-recent-wishlist-heading"
@@ -32,20 +34,17 @@ export default function BuyerRecentWishlistCard() {
           </p>
         </div>
         <span className="rounded-lg bg-[#f5f5ef] px-2.5 py-1.5 text-[11px] font-medium text-[#69756a]">
-          7 saved
+          {count} saved
         </span>
       </div>
 
       <ul className="divide-y divide-[#f0eee8] px-5 sm:px-6">
-        {buyerRecentWishlist.map((item) => {
-          const Icon = wishlistIcons[item.icon];
-
-          return (
-            <li key={item.name} className="flex items-center gap-3 py-4">
+        {items.map((item) => (
+            <li key={item.id} className="flex items-center gap-3 py-4">
               <span
-                className={`grid size-11 shrink-0 place-items-center rounded-xl ${wishlistToneStyles[item.tone]}`}
+                className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#f8ece5] text-[#b56d4c]"
               >
-                <Icon aria-hidden="true" size={19} strokeWidth={1.8} />
+                <Heart aria-hidden="true" size={19} strokeWidth={1.8} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold text-[#34483a]">
@@ -56,18 +55,19 @@ export default function BuyerRecentWishlistCard() {
                 </span>
               </span>
               <span className="shrink-0 text-xs font-semibold text-[#34483a]">
-                {item.price}
+                {taka(item.price)}
               </span>
             </li>
-          );
-        })}
+          ))}
+        {items.length === 0 && (
+          <li className="py-10 text-center text-sm text-[#81877f]">
+            Your wishlist is empty.
+          </li>
+        )}
       </ul>
 
       <div className="border-t border-[#eeece5] px-5 py-3.5 sm:px-6">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
-          Wishlist page coming soon
-          <ArrowRight aria-hidden="true" size={14} />
-        </span>
+        <p className="text-xs text-[#81877f]">Items saved for later</p>
       </div>
     </section>
   );

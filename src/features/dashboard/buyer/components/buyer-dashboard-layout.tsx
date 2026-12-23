@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import {
-  ClipboardList,
+  Store,
   Heart,
   LayoutDashboard,
   Settings,
@@ -16,11 +16,15 @@ import {
 
 const navigationItems: DashboardNavigationItem[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/dashboard/buyer" },
-  { label: "My Orders", icon: ShoppingBag },
-  { label: "Wishlist", icon: Heart },
-  { label: "Purchase History", icon: ClipboardList },
-  { label: "My Reviews", icon: Star },
-  { label: "Profile Settings", icon: Settings },
+  { label: "My Orders", icon: ShoppingBag, href: "/dashboard/buyer/orders" },
+  { label: "Wishlist", icon: Heart, href: "/dashboard/buyer/wishlist" },
+  { label: "My Reviews", icon: Star, href: "/dashboard/buyer/reviews" },
+  {
+    label: "Become a seller",
+    icon: Store,
+    href: "/dashboard/buyer/become-seller",
+  },
+  { label: "Profile Settings", icon: Settings, href: "/dashboard/profile" },
 ];
 
 export default function BuyerDashboardLayout({
