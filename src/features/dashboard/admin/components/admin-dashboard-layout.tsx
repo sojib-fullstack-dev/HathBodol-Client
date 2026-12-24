@@ -21,7 +21,7 @@ const navigationItems: DashboardNavigationItem[] = [
   { label: "Users", icon: UsersRound },
   { label: "Seller Applications", icon: Store, href: "/dashboard/admin/seller-applications" },
   { label: "Listings", icon: Package, href: "/dashboard/admin/listings" },
-  { label: "Categories", icon: Tags },
+  { label: "Categories", icon: Tags, href: "/dashboard/admin/categories" },
   { label: "Orders", icon: ShoppingCart },
   { label: "Payments", icon: CreditCard },
   { label: "Reviews", icon: Star },
