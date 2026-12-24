@@ -31,4 +31,22 @@ export type AdminDashboardData = {
     total: number;
     status: OrderStatus;
   }[];
+  analytics: {
+    monthlyActivity: {
+      month: string;
+      orders: number;
+      approvedApplications: number;
+      rejectedApplications: number;
+    }[];
+    popularCategories: {
+      category: string;
+      listingCount: number;
+      views: number;
+    }[];
+    sellerApplications: {
+      pending: number;
+      approved: number;
+      rejected: number;
+    };
+  };
 };

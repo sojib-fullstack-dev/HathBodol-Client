@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { AdminDashboardData } from "@/features/dashboard/admin/data/admin-dashboard-data";
+import AdminAnalyticsCard from "@/features/dashboard/admin/components/admin-analytics-card";
 import ListingStatusCard from "@/features/dashboard/admin/components/listing-status-card";
 import OverviewStatCard from "@/features/dashboard/admin/components/overview-stat-card";
 import RecentOrdersCard from "@/features/dashboard/admin/components/recent-orders-card";
@@ -145,6 +146,9 @@ export default function AdminDashboardPage() {
 
       {!isLoading && dashboard ? (
         <ListingStatusCard overview={dashboard.listingStatuses} />
+      ) : null}
+      {!isLoading && dashboard ? (
+        <AdminAnalyticsCard analytics={dashboard.analytics} />
       ) : null}
     </div>
   );

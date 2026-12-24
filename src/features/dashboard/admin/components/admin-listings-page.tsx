@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Package, RefreshCw, X } from "lucide-react";
+import { Check, Package, RefreshCw, Star, X } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 
 type ListingStatus = "pending" | "approved" | "rejected" | "sold";
@@ -14,6 +14,7 @@ type AdminListing = {
   condition: string;
   location: string;
   status: ListingStatus;
+  isFeatured: boolean;
   seller: string;
   category: string;
   createdAt: string;
@@ -109,6 +110,41 @@ export default function AdminListingsPage() {
         title: "Update failed",
         description:
           error instanceof Error ? error.message : "Could not update listing status.",
+        type: "error",
+      });
+    } finally {
+      setIsUpdating(false);
+    }
+  }
+
+  async function toggleFeatured(listing: AdminListing) {
+    const isFeatured = !listing.isFeatured;
+    setIsUpdating(true);
+    try {
+      const response = await fetch(
+        `${apiUrl}/api/v1/admin/listings/${listing.id}/featured`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ isFeatured }),
+        },
+      );
+      const data = await readApiResponse<{ message?: string }>(response);
+      if (!response.ok) {
+        throw new Error(data.message ?? "Could not update featured status.");
+      }
+      toast.add({
+        title: isFeatured ? "Listing featured" : "Feature removed",
+        description: `"${listing.title}" was ${isFeatured ? "added to" : "removed from"} home page highlights.`,
+        type: "success",
+      });
+      await loadListings();
+    } catch (error) {
+      toast.add({
+        title: "Update failed",
+        description:
+          error instanceof Error ? error.message : "Could not update featured status.",
         type: "error",
       });
     } finally {
@@ -250,6 +286,24 @@ export default function AdminListingsPage() {
                             <X aria-hidden="true" size={16} />
                           </button>
                         </div>
+                      ) : listing.status === "approved" ? (
+                        <button
+                          type="button"
+                          onClick={() => void toggleFeatured(listing)}
+                          disabled={isUpdating}
+                          className={`ml-auto inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold disabled:opacity-50 ${
+                            listing.isFeatured
+                              ? "border-[#ead8ad] bg-[#fff4df] text-[#9b6b18]"
+                              : "border-[#e6e3d9] text-[#68746a]"
+                          }`}
+                        >
+                          <Star
+                            aria-hidden="true"
+                            size={13}
+                            fill={listing.isFeatured ? "currentColor" : "none"}
+                          />
+                          {listing.isFeatured ? "Featured" : "Feature"}
+                        </button>
                       ) : (
                         <span className="block text-right text-xs text-[#92978f]">Reviewed</span>
                       )}

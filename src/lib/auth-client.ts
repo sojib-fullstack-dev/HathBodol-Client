@@ -9,6 +9,8 @@ export const authClient = createAuthClient({
         additionalFields: {
           accountType: { type: "string" };
           role: { type: "string"; input: false };
+          sellerStatus: { type: "string"; input: false };
+          isBanned: { type: "boolean"; input: false };
           businessName: { type: "string" };
           businessDescription: { type: "string" };
           phone: { type: "string" };

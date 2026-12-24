@@ -488,5 +488,46 @@ export default function DashboardShell({
 }: {
   children: ReactNode;
 }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
+  const isSellerApplication = pathname === "/dashboard/seller/application";
+  const isAdminPage = pathname.startsWith("/dashboard/admin");
+  const isSellerPage = pathname.startsWith("/dashboard/seller");
+  const isBuyerPage =
+    pathname.startsWith("/dashboard/buyer") ||
+    pathname.startsWith("/dashboard/user");
+  const isProfilePage = pathname === "/dashboard/profile";
+  const isAuthorized = Boolean(
+    user &&
+      !user.isBanned &&
+      (isAdminPage
+        ? user.role === "admin"
+        : isSellerPage
+          ? user.accountType === "seller" &&
+            (isSellerApplication ||
+              (user.role === "seller" && user.sellerStatus === "approved"))
+          : isBuyerPage
+            ? (user.role === "user" && user.accountType !== "seller") ||
+              (user.role === "seller" && user.sellerStatus === "approved")
+            : isProfilePage),
+  );
+
+  useEffect(() => {
+    if (isPending || isAuthorized) return;
+    router.replace(user ? "/unauthorized" : "/sign-in");
+  }, [isAuthorized, isPending, router, user]);
+
+  if (isPending || !isAuthorized) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-[#f8f7f2] px-5">
+        <p className="text-sm text-[#68746a]">
+          {isPending ? "Checking your account..." : "Redirecting to a permitted page..."}
+        </p>
+      </div>
+    );
+  }
+
   return <div className="min-h-screen bg-[#f8f7f2]">{children}</div>;
 }

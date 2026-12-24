@@ -10,9 +10,6 @@ import BrandMark from "./brand-mark";
 const navigationLinks = [
   { label: "Home", href: "/" },
   { label: "Browse listings", href: "/browse" },
-  { label: "Categories", href: "/categories" },
-  { label: "About us", href: "/about" },
-  { label: "Contact", href: "/contact" },
 ];
 
 function SearchForm({ mobile = false }: { mobile?: boolean }) {
