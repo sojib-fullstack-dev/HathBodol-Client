@@ -1,0 +1,266 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Check, Package, RefreshCw, X } from "lucide-react";
+import { toast } from "@/components/ui/toast";
+
+type ListingStatus = "pending" | "approved" | "rejected" | "sold";
+type AdminListing = {
+  id: string;
+  title: string;
+  description: string;
+  image: string | null;
+  price: number;
+  condition: string;
+  location: string;
+  status: ListingStatus;
+  seller: string;
+  category: string;
+  createdAt: string;
+};
+
+const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const filters = ["all", "pending", "approved", "rejected", "sold"] as const;
+
+async function readApiResponse<T>(response: Response): Promise<T> {
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw new Error(`The API returned a non-JSON response (HTTP ${response.status}).`);
+  }
+  return response.json() as Promise<T>;
+}
+
+function statusColor(status: ListingStatus) {
+  if (status === "approved") return "bg-[#edf5eb] text-[#397248]";
+  if (status === "rejected") return "bg-[#f8ece5] text-[#9a5c48]";
+  if (status === "sold") return "bg-[#edf2f7] text-[#4c6c8c]";
+  return "bg-[#fff4df] text-[#9b6b18]";
+}
+
+function taka(value: number) {
+  return `৳ ${new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 }).format(value)}`;
+}
+
+export default function AdminListingsPage() {
+  const [listings, setListings] = useState<AdminListing[]>([]);
+  const [selectedStatus, setSelectedStatus] =
+    useState<(typeof filters)[number]>("pending");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const loadListings = useCallback(async () => {
+    setIsLoading(true);
+    setErrorMessage("");
+    try {
+      const query = selectedStatus === "all" ? "" : `?status=${selectedStatus}`;
+      const response = await fetch(`${apiUrl}/api/v1/admin/listings${query}`, {
+        credentials: "include",
+      });
+      const data = await readApiResponse<AdminListing[] | { message?: string }>(
+        response,
+      );
+      if (!response.ok) {
+        throw new Error(
+          (!Array.isArray(data) ? data.message : undefined) ??
+            "Could not load listings.",
+        );
+      }
+      setListings(Array.isArray(data) ? data : []);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Could not load listings.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [selectedStatus]);
+
+  useEffect(() => {
+    void Promise.resolve().then(loadListings);
+  }, [loadListings]);
+
+  async function reviewListing(listing: AdminListing, status: "approved" | "rejected") {
+    if (!window.confirm(`${status === "approved" ? "Approve" : "Reject"} "${listing.title}"?`)) {
+      return;
+    }
+    setIsUpdating(true);
+    try {
+      const response = await fetch(
+        `${apiUrl}/api/v1/admin/listings/${listing.id}/status`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        },
+      );
+      const data = await readApiResponse<{ message?: string }>(response);
+      if (!response.ok) {
+        throw new Error(data.message ?? "Could not update listing status.");
+      }
+      toast.add({
+        title: status === "approved" ? "Listing approved" : "Listing rejected",
+        description: `"${listing.title}" was ${status}.`,
+        type: "success",
+      });
+      await loadListings();
+    } catch (error) {
+      toast.add({
+        title: "Update failed",
+        description:
+          error instanceof Error ? error.message : "Could not update listing status.",
+        type: "error",
+      });
+    } finally {
+      setIsUpdating(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-sm font-medium text-primary">Admin management</p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[#23372b] sm:text-3xl">
+            Listing moderation
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Review seller submissions before they appear in the marketplace.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void loadListings()}
+          disabled={isLoading}
+          className="inline-flex h-10 w-fit items-center gap-2 rounded-xl border border-[#e6e3d9] bg-white px-3.5 text-sm font-semibold text-[#526157] shadow-sm disabled:opacity-60"
+        >
+          <RefreshCw aria-hidden="true" size={16} className={isLoading ? "animate-spin" : ""} />
+          Refresh
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {filters.map((status) => (
+          <button
+            key={status}
+            type="button"
+            onClick={() => setSelectedStatus(status)}
+            className={`rounded-full px-4 py-2 text-xs font-semibold capitalize transition ${
+              selectedStatus === status
+                ? "bg-primary text-primary-foreground"
+                : "border border-[#e6e3d9] bg-white text-[#68746a]"
+            }`}
+          >
+            {status === "all" ? "All listings" : status}
+          </button>
+        ))}
+      </div>
+
+      {isLoading ? (
+        <div className="rounded-2xl border border-[#e8e6dd] bg-white p-10 text-center text-sm text-[#81877f]">
+          Loading listings...
+        </div>
+      ) : errorMessage ? (
+        <div className="rounded-2xl border border-[#efddd5] bg-[#fffaf7] p-6 text-center">
+          <p className="text-sm font-semibold text-[#965942]">{errorMessage}</p>
+          <button
+            type="button"
+            onClick={() => void loadListings()}
+            className="mt-3 rounded-xl border border-[#e6e3d9] bg-white px-4 py-2 text-sm font-semibold text-[#526157]"
+          >
+            Try again
+          </button>
+        </div>
+      ) : listings.length === 0 ? (
+        <div className="rounded-2xl border border-[#e8e6dd] bg-white p-10 text-center">
+          <Package aria-hidden="true" size={26} className="mx-auto text-[#a2a99f]" />
+          <p className="mt-3 text-sm font-semibold text-[#526157]">
+            No {selectedStatus === "all" ? "" : selectedStatus} listings
+          </p>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-[#e8e6dd] bg-white">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[900px] text-left">
+              <thead className="border-b border-[#eeece5] bg-[#fbfaf6] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#92978f]">
+                <tr>
+                  <th className="px-5 py-4">Listing</th>
+                  <th className="px-5 py-4">Seller / category</th>
+                  <th className="px-5 py-4">Price</th>
+                  <th className="px-5 py-4">Status</th>
+                  <th className="px-5 py-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#f0eee8]">
+                {listings.map((listing) => (
+                  <tr key={listing.id}>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        {listing.image ? (
+                          <img src={listing.image} alt="" className="size-12 rounded-lg object-cover" />
+                        ) : (
+                          <span className="grid size-12 place-items-center rounded-lg bg-[#edf0e8] text-[#526c55]">
+                            <Package aria-hidden="true" size={18} />
+                          </span>
+                        )}
+                        <span className="max-w-xs">
+                          <span className="block truncate text-sm font-semibold text-[#39483d]">
+                            {listing.title}
+                          </span>
+                          <span className="mt-1 block text-xs text-[#92978f]">
+                            {listing.condition} · {listing.location}
+                          </span>
+                          <span className="mt-1 block text-[11px] text-[#92978f]">
+                            Submitted {new Date(listing.createdAt).toLocaleDateString()}
+                          </span>
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 text-xs text-[#68746a]">
+                      <span className="block font-medium text-[#39483d]">{listing.seller}</span>
+                      <span className="mt-1 block">{listing.category}</span>
+                    </td>
+                    <td className="px-5 py-4 text-sm font-semibold text-[#39483d]">
+                      {taka(listing.price)}
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize ${statusColor(listing.status)}`}>
+                        {listing.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      {listing.status === "pending" ? (
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => void reviewListing(listing, "approved")}
+                            disabled={isUpdating}
+                            className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-50"
+                            aria-label={`Approve ${listing.title}`}
+                          >
+                            <Check aria-hidden="true" size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void reviewListing(listing, "rejected")}
+                            disabled={isUpdating}
+                            className="grid size-9 place-items-center rounded-lg border border-[#e8cfc4] text-[#9a5c48] disabled:opacity-50"
+                            aria-label={`Reject ${listing.title}`}
+                          >
+                            <X aria-hidden="true" size={16} />
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="block text-right text-xs text-[#92978f]">Reviewed</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

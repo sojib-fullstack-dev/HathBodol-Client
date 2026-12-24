@@ -11,6 +11,7 @@ const toneStyles: Record<ListingStatusItem["tone"], string> = {
   green: "bg-[#397248]",
   amber: "bg-[#d3a34e]",
   rose: "bg-[#c87768]",
+  blue: "bg-[#4c6c8c]",
 };
 
 export default function ListingStatusCard({
@@ -41,24 +42,28 @@ export default function ListingStatusCard({
         </p>
       </div>
 
-      <div
-        className="mt-5 flex h-3 overflow-hidden rounded-full bg-[#f0efe9]"
-        role="img"
-        aria-label={overview.items
-          .map(
-            (item) =>
-              `${item.label}: ${Math.round((item.count / overview.total) * 100)}%`,
-          )
-          .join(", ")}
-      >
-        {overview.items.map((item) => (
-          <span
-            key={item.label}
-            className={toneStyles[item.tone]}
-            style={{ width: `${(item.count / overview.total) * 100}%` }}
-          />
-        ))}
-      </div>
+      {overview.total > 0 ? (
+        <div
+          className="mt-5 flex h-3 overflow-hidden rounded-full bg-[#f0efe9]"
+          role="img"
+          aria-label={overview.items
+            .map(
+              (item) =>
+                `${item.label}: ${Math.round((item.count / overview.total) * 100)}%`,
+            )
+            .join(", ")}
+        >
+          {overview.items.map((item) => (
+            <span
+              key={item.label}
+              className={toneStyles[item.tone]}
+              style={{ width: `${(item.count / overview.total) * 100}%` }}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="mt-5 text-xs text-[#8a9188]">No listings yet.</p>
+      )}
 
       <div className="mt-5 grid gap-4 sm:grid-cols-3">
         {overview.items.map((item) => (
@@ -72,7 +77,9 @@ export default function ListingStatusCard({
               <p className="mt-1 text-lg font-semibold tracking-tight text-[#2e4033]">
                 {item.count.toLocaleString()}
                 <span className="ml-1.5 text-[11px] font-normal text-[#969b94]">
-                  {Math.round((item.count / overview.total) * 100)}%
+                  {overview.total > 0
+                    ? `${Math.round((item.count / overview.total) * 100)}%`
+                    : "0%"}
                 </span>
               </p>
             </div>

@@ -1,14 +1,26 @@
-import { ArrowRight } from "lucide-react";
-import { recentOrders } from "@/features/dashboard/admin/data/admin-dashboard-data";
-import type { OrderStatus } from "@/features/dashboard/admin/data/admin-dashboard-data";
+import type {
+  AdminDashboardData,
+  OrderStatus,
+} from "@/features/dashboard/admin/data/admin-dashboard-data";
 
 const statusStyles: Record<OrderStatus, string> = {
-  Completed: "bg-[#edf5eb] text-[#397248]",
-  Processing: "bg-[#fff4df] text-[#9b6b18]",
-  "In transit": "bg-[#edf2f7] text-[#4c6c8c]",
+  pending: "bg-[#fff4df] text-[#9b6b18]",
+  confirmed: "bg-[#edf5eb] text-[#397248]",
+  shipped: "bg-[#edf2f7] text-[#4c6c8c]",
+  delivered: "bg-[#edf5eb] text-[#397248]",
+  cancelled: "bg-[#f7ebe7] text-[#9a5c48]",
+  refunded: "bg-[#f7ebe7] text-[#9a5c48]",
 };
 
-export default function RecentOrdersCard() {
+type RecentOrdersCardProps = {
+  orders: AdminDashboardData["recentOrders"];
+};
+
+function taka(value: number) {
+  return `৳ ${new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 }).format(value)}`;
+}
+
+export default function RecentOrdersCard({ orders }: RecentOrdersCardProps) {
   return (
     <section
       aria-labelledby="recent-orders-heading"
@@ -27,7 +39,7 @@ export default function RecentOrdersCard() {
           </p>
         </div>
         <span className="rounded-lg bg-[#f5f5ef] px-2.5 py-1.5 text-[11px] font-medium text-[#69756a]">
-          4 orders
+          {orders.length} orders
         </span>
       </div>
 
@@ -43,7 +55,7 @@ export default function RecentOrdersCard() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#f0eee8]">
-            {recentOrders.map((order) => (
+            {orders.map((order) => (
               <tr key={order.id} className="text-[#48554b]">
                 <td className="whitespace-nowrap px-5 py-4 font-semibold text-[#34483a] sm:px-6">
                   {order.id}
@@ -57,10 +69,10 @@ export default function RecentOrdersCard() {
                   </span>
                 </td>
                 <td className="whitespace-nowrap px-4 py-4 text-[#7c847b]">
-                  {order.date}
+                  {new Date(order.date).toLocaleDateString()}
                 </td>
                 <td className="whitespace-nowrap px-4 py-4 font-medium text-[#34483a]">
-                  {order.total}
+                  {taka(order.total)}
                 </td>
                 <td className="whitespace-nowrap px-5 py-4 sm:px-6">
                   <span
@@ -73,13 +85,15 @@ export default function RecentOrdersCard() {
             ))}
           </tbody>
         </table>
+        {orders.length === 0 ? (
+          <p className="px-5 py-8 text-center text-xs text-[#858c83]">
+            No orders have been placed yet.
+          </p>
+        ) : null}
       </div>
 
       <div className="border-t border-[#eeece5] px-5 py-3.5 sm:px-6">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
-          Orders navigation coming soon
-          <ArrowRight aria-hidden="true" size={14} />
-        </span>
+        <span className="text-xs text-[#858c83]">Latest platform orders</span>
       </div>
     </section>
   );
