@@ -22,9 +22,9 @@ const navigationItems: DashboardNavigationItem[] = [
   { label: "Seller Applications", icon: Store, href: "/dashboard/admin/seller-applications" },
   { label: "Listings", icon: Package, href: "/dashboard/admin/listings" },
   { label: "Categories", icon: Tags, href: "/dashboard/admin/categories" },
-  { label: "Orders", icon: ShoppingCart },
-  { label: "Payments", icon: CreditCard },
-  { label: "Reviews", icon: Star },
+  { label: "Orders", icon: ShoppingCart, href: "/dashboard/admin/orders" },
+  { label: "Payments", icon: CreditCard, href: "/dashboard/admin/payments" },
+  { label: "Reviews", icon: Star, href: "/dashboard/admin/reviews" },
 ];
 
 export default function AdminDashboardLayout({
