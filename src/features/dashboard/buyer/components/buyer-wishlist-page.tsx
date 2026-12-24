@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Heart, Trash2 } from "lucide-react";
+import { toast } from "@/components/ui/toast";
 import type { BuyerWishlistItem } from "@/features/dashboard/buyer/data/buyer-overview-data";
 import { buyerApi } from "@/features/dashboard/buyer/lib/buyer-api";
 
@@ -37,8 +38,20 @@ export default function BuyerWishlistPage() {
     try {
       await buyerApi(`/wishlist/${id}`, { method: "DELETE" });
       setItems((current) => current.filter((item) => item.id !== id));
+      toast.add({
+        title: "Removed from wishlist",
+        description: "The item is no longer in your saved list.",
+        type: "success",
+      });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not remove item.");
+      const message =
+        reason instanceof Error ? reason.message : "Could not remove item.";
+      setError(message);
+      toast.add({
+        title: "Could not remove item",
+        description: message,
+        type: "error",
+      });
     } finally {
       setRemovingId("");
     }

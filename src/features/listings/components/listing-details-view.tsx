@@ -122,6 +122,11 @@ export default function ListingDetailsView({ listingId }: { listingId: string })
 
   function handleBuyNow() {
     if (!session?.user) {
+      toast.add({
+        title: "Sign in required",
+        description: "Please sign in before continuing to checkout.",
+        type: "info",
+      });
       router.push("/sign-in");
       return;
     }

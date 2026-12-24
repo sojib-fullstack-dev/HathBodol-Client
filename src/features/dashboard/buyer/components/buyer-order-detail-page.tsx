@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Printer, Star } from "lucide-react";
+import { toast } from "@/components/ui/toast";
 import type { BuyerOrderDetail } from "@/features/dashboard/buyer/data/buyer-overview-data";
 import { buyerApi } from "@/features/dashboard/buyer/lib/buyer-api";
 
@@ -43,8 +44,20 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
       await buyerApi(`/orders/${orderId}/delivered`, { method: "PATCH" });
       await loadOrder();
       router.refresh();
+      toast.add({
+        title: "Order updated",
+        description: "Your order is marked as delivered.",
+        type: "success",
+      });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not update order.");
+      const message =
+        reason instanceof Error ? reason.message : "Could not update order.";
+      setError(message);
+      toast.add({
+        title: "Could not update order",
+        description: message,
+        type: "error",
+      });
     } finally {
       setBusy(false);
     }
@@ -60,8 +73,20 @@ export default function BuyerOrderDetailPage({ orderId }: { orderId: string }) {
         body: JSON.stringify({ rating, comment }),
       });
       await loadOrder();
+      toast.add({
+        title: "Review submitted",
+        description: "Thank you for sharing your experience.",
+        type: "success",
+      });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not submit review.");
+      const message =
+        reason instanceof Error ? reason.message : "Could not submit review.";
+      setError(message);
+      toast.add({
+        title: "Could not submit review",
+        description: message,
+        type: "error",
+      });
     } finally {
       setBusy(false);
     }

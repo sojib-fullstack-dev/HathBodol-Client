@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import BrandMark from "./brand-mark";
+import NewsletterSignupButton from "./newsletter-signup-button";
 
 function InstagramMark() {
   return (
@@ -118,13 +118,7 @@ export default function Footer() {
               placeholder="Your email address"
               className="min-w-0 flex-1 bg-transparent px-4 text-sm text-white outline-none placeholder:text-white/45"
             />
-            <button
-              type="button"
-              aria-label="Subscribe to newsletter"
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#d8875e] text-white transition hover:bg-[#c97650]"
-            >
-              <ArrowRight aria-hidden="true" size={17} />
-            </button>
+            <NewsletterSignupButton />
           </div>
           <p className="mt-2 text-xs text-white/45">Newsletter sign-up is a preview for now.</p>
         </div>

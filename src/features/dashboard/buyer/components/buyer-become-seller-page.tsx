@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Store } from "lucide-react";
+import { toast } from "@/components/ui/toast";
 import { buyerApi } from "@/features/dashboard/buyer/lib/buyer-api";
 
 type SellerApplication = {
@@ -61,11 +62,24 @@ export default function BuyerBecomeSellerPage() {
         }),
       });
       setSuccess("Application submitted. Upload your identity document to continue review.");
+      toast.add({
+        title: "Application submitted",
+        description:
+          "Upload your identity document to continue the review process.",
+        type: "success",
+      });
       await loadApplication();
     } catch (reason) {
-      setError(
-        reason instanceof Error ? reason.message : "Could not submit application.",
-      );
+      const message =
+        reason instanceof Error
+          ? reason.message
+          : "Could not submit application.";
+      setError(message);
+      toast.add({
+        title: "Could not submit application",
+        description: message,
+        type: "error",
+      });
     } finally {
       setSaving(false);
     }
