@@ -21,6 +21,7 @@ const navigationItems: DashboardNavigationItem[] = [
   { label: "Add New Listing", icon: PackagePlus, href: "/dashboard/seller/listings/new" },
   { label: "Orders", icon: ShoppingBag, href: "/dashboard/seller/orders" },
   { label: "Sales History", icon: ClipboardList, href: "/dashboard/seller/sales" },
+  { label: "My Purchases", icon: ShoppingBag, href: "/dashboard/seller/purchases" },
   { label: "Profile Settings", icon: Settings, href: "/dashboard/profile" },
 ];
 

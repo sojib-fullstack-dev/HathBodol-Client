@@ -71,8 +71,10 @@ function statusColor(status: Listing["status"]) {
 
 export default function SellerListingsPage({
   createMode = false,
+  editListingId,
 }: {
   createMode?: boolean;
+  editListingId?: string;
 }) {
   const router = useRouter();
   const [listings, setListings] = useState<Listing[]>([]);
@@ -123,11 +125,21 @@ export default function SellerListingsPage({
     void Promise.resolve().then(loadPage);
   }, [loadPage]);
 
+  useEffect(() => {
+    if (!editListingId || listings.length === 0 || editingId === editListingId) {
+      return;
+    }
+    const target = listings.find((item) => item.id === editListingId);
+    if (target) {
+      editListing(target);
+    }
+  }, [editListingId, listings, editingId]);
+
   function resetForm() {
     setForm(emptyForm);
     setEditingId(null);
     setIsFormOpen(false);
-    if (createMode) router.push("/dashboard/seller/listings");
+    if (createMode || editListingId) router.push("/dashboard/seller/listings");
   }
 
   function editListing(listing: Listing) {
