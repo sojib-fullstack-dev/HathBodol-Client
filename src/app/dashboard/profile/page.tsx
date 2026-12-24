@@ -54,31 +54,60 @@ export default function ProfilePage() {
 
   const buyerNavigation: DashboardNavigationItem[] = [
     { label: "Overview", icon: LayoutDashboard, href: "/dashboard/buyer" },
-    { label: "My Orders", icon: ShoppingBag },
-    { label: "Wishlist", icon: Heart },
-    { label: "Purchase History", icon: ClipboardList },
-    { label: "My Reviews", icon: Star },
-    { label: "Profile", icon: Settings, href: "/dashboard/profile" },
+    { label: "My Orders", icon: ShoppingBag, href: "/dashboard/buyer/orders" },
+    { label: "Wishlist", icon: Heart, href: "/dashboard/buyer/wishlist" },
+    { label: "My Reviews", icon: Star, href: "/dashboard/buyer/reviews" },
+    {
+      label: "Become a seller",
+      icon: Store,
+      href: "/dashboard/buyer/become-seller",
+    },
+    { label: "Profile Settings", icon: Settings, href: "/dashboard/profile" },
   ];
   const sellerNavigation: DashboardNavigationItem[] = [
     { label: "Overview", icon: LayoutDashboard, href: "/dashboard/seller" },
-    { label: "My Listings", icon: Store },
-    { label: "Add New Listing", icon: PackagePlus },
-    { label: "Orders", icon: ShoppingBag },
-    { label: "Sales History", icon: ClipboardList },
-    { label: "Reviews", icon: Star },
-    { label: "Profile", icon: Settings, href: "/dashboard/profile" },
+    {
+      label: "Application",
+      icon: ClipboardList,
+      href: "/dashboard/seller/application",
+    },
+    {
+      label: "My Listings",
+      icon: Store,
+      href: "/dashboard/seller/listings",
+    },
+    {
+      label: "Add New Listing",
+      icon: PackagePlus,
+      href: "/dashboard/seller/listings/new",
+    },
+    { label: "Orders", icon: ShoppingBag, href: "/dashboard/seller/orders" },
+    {
+      label: "Sales History",
+      icon: ClipboardList,
+      href: "/dashboard/seller/sales",
+    },
+    {
+      label: "My Purchases",
+      icon: ShoppingBag,
+      href: "/dashboard/seller/purchases",
+    },
+    { label: "Profile Settings", icon: Settings, href: "/dashboard/profile" },
   ];
   const adminNavigation: DashboardNavigationItem[] = [
     { label: "Overview", icon: LayoutDashboard, href: "/dashboard/admin" },
-    { label: "Users", icon: UsersRound },
-    { label: "Seller Applications", icon: Store },
-    { label: "Listings", icon: Package },
-    { label: "Categories", icon: Tags },
-    { label: "Orders", icon: ShoppingCart },
-    { label: "Payments", icon: CreditCard },
-    { label: "Reviews", icon: Star },
-    { label: "Profile", icon: Settings, href: "/dashboard/profile" },
+    { label: "Users", icon: UsersRound, href: "/dashboard/admin/users" },
+    {
+      label: "Seller Applications",
+      icon: Store,
+      href: "/dashboard/admin/seller-applications",
+    },
+    { label: "Listings", icon: Package, href: "/dashboard/admin/listings" },
+    { label: "Categories", icon: Tags, href: "/dashboard/admin/categories" },
+    { label: "Orders", icon: ShoppingCart, href: "/dashboard/admin/orders" },
+    { label: "Payments", icon: CreditCard, href: "/dashboard/admin/payments" },
+    { label: "Reviews", icon: Star, href: "/dashboard/admin/reviews" },
+    { label: "Profile Settings", icon: Settings, href: "/dashboard/profile" },
   ];
 
   const navigationItems =
