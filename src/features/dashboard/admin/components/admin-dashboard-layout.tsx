@@ -18,7 +18,7 @@ import {
 
 const navigationItems: DashboardNavigationItem[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/dashboard/admin" },
-  { label: "Users", icon: UsersRound },
+  { label: "Users", icon: UsersRound, href: "/dashboard/admin/users" },
   { label: "Seller Applications", icon: Store, href: "/dashboard/admin/seller-applications" },
   { label: "Listings", icon: Package, href: "/dashboard/admin/listings" },
   { label: "Categories", icon: Tags, href: "/dashboard/admin/categories" },
