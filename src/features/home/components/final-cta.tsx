@@ -57,7 +57,7 @@ export default function FinalCta() {
                 Explore listings <ArrowRight aria-hidden="true" size={16} />
               </Link>
               <Link
-                href="/register?role=seller"
+                href="/sign-up"
                 className="inline-flex items-center justify-center rounded-full border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Start selling

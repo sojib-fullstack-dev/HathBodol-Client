@@ -46,7 +46,7 @@ export default function HeroSection() {
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/register?role=seller"
+              href="/sign-up"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#f3a75c] px-6 py-3.5 text-sm font-semibold text-[#23372b] shadow-md transition hover:-translate-y-0.5 hover:bg-[#ffc17f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc17f]"
             >
               Start selling <ArrowUpRight aria-hidden="true" size={17} />
