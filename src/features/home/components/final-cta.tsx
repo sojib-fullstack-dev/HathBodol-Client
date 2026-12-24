@@ -60,7 +60,7 @@ export default function FinalCta() {
                 href="/sign-up"
                 className="inline-flex items-center justify-center rounded-full border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                Start selling
+                Create a seller account
               </Link>
             </div>
           </Reveal>

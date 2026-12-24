@@ -49,7 +49,7 @@ export default function HeroSection() {
               href="/sign-up"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#f3a75c] px-6 py-3.5 text-sm font-semibold text-[#23372b] shadow-md transition hover:-translate-y-0.5 hover:bg-[#ffc17f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc17f]"
             >
-              Start selling <ArrowUpRight aria-hidden="true" size={17} />
+              Create a seller account <ArrowUpRight aria-hidden="true" size={17} />
             </Link>
             <Link
               href="/browse"
