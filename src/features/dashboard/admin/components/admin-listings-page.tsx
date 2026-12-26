@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Package, RefreshCw, Star, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Package, RefreshCw, Star, X } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 
 type ListingStatus = "pending" | "approved" | "rejected" | "sold";
@@ -22,6 +22,15 @@ type AdminListing = {
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 const filters = ["all", "pending", "approved", "rejected", "sold"] as const;
+const PAGE_SIZE = 10;
+
+type PaginatedListingsResponse = {
+  items: AdminListing[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
 
 async function readApiResponse<T>(response: Response): Promise<T> {
   if (!response.headers.get("content-type")?.includes("application/json")) {
@@ -45,6 +54,9 @@ export default function AdminListingsPage() {
   const [listings, setListings] = useState<AdminListing[]>([]);
   const [selectedStatus, setSelectedStatus] =
     useState<(typeof filters)[number]>("pending");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -53,20 +65,35 @@ export default function AdminListingsPage() {
     setIsLoading(true);
     setErrorMessage("");
     try {
-      const query = selectedStatus === "all" ? "" : `?status=${selectedStatus}`;
-      const response = await fetch(`${apiUrl}/api/v1/admin/listings${query}`, {
-        credentials: "include",
-      });
-      const data = await readApiResponse<AdminListing[] | { message?: string }>(
-        response,
+      const params = new URLSearchParams();
+      if (selectedStatus !== "all") params.set("status", selectedStatus);
+      params.set("page", String(page));
+      params.set("limit", String(PAGE_SIZE));
+      const response = await fetch(
+        `${apiUrl}/api/v1/admin/listings?${params.toString()}`,
+        {
+          credentials: "include",
+        },
       );
+      const data = await readApiResponse<
+        PaginatedListingsResponse | AdminListing[] | { message?: string }
+      >(response);
       if (!response.ok) {
         throw new Error(
-          (!Array.isArray(data) ? data.message : undefined) ??
+          (!Array.isArray(data) && "message" in data ? data.message : undefined) ??
             "Could not load listings.",
         );
       }
-      setListings(Array.isArray(data) ? data : []);
+      if (Array.isArray(data)) {
+        setListings(data);
+        setTotal(data.length);
+        setTotalPages(1);
+      } else if ("items" in data) {
+        setListings(data.items);
+        setTotal(data.total);
+        setTotalPages(data.totalPages);
+        if (data.page !== page) setPage(data.page);
+      }
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Could not load listings.",
@@ -74,7 +101,7 @@ export default function AdminListingsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedStatus]);
+  }, [selectedStatus, page]);
 
   useEffect(() => {
     void Promise.resolve().then(loadListings);
@@ -180,7 +207,10 @@ export default function AdminListingsPage() {
           <button
             key={status}
             type="button"
-            onClick={() => setSelectedStatus(status)}
+            onClick={() => {
+              setSelectedStatus(status);
+              setPage(1);
+            }}
             className={`rounded-full px-4 py-2 text-xs font-semibold capitalize transition ${
               selectedStatus === status
                 ? "bg-primary text-primary-foreground"
@@ -312,6 +342,37 @@ export default function AdminListingsPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#eeece5] bg-[#fbfaf6] px-5 py-3.5 text-xs text-[#68746a] sm:flex-row">
+            <span>
+              Showing {(page - 1) * PAGE_SIZE + 1}–
+              {Math.min(page * PAGE_SIZE, total)} of {total} listings
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                disabled={page <= 1 || isLoading}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#e6e3d9] bg-white px-3 py-1.5 font-semibold text-[#39483d] transition hover:border-primary/40 disabled:opacity-50"
+              >
+                <ChevronLeft aria-hidden="true" size={14} />
+                Previous
+              </button>
+              <span className="px-2 font-medium text-[#39483d]">
+                Page {page} of {totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setPage((current) => Math.min(totalPages, current + 1))
+                }
+                disabled={page >= totalPages || isLoading}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#e6e3d9] bg-white px-3 py-1.5 font-semibold text-[#39483d] transition hover:border-primary/40 disabled:opacity-50"
+              >
+                Next
+                <ChevronRight aria-hidden="true" size={14} />
+              </button>
+            </div>
           </div>
         </div>
       )}

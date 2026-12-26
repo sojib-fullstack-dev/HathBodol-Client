@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Ban,
+  ChevronLeft,
+  ChevronRight,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -28,6 +30,15 @@ type AdminUser = {
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 const roleFilters = ["all", "user", "seller", "admin"] as const;
 const statusFilters = ["all", "active", "banned"] as const;
+const PAGE_SIZE = 10;
+
+type PaginatedUsersResponse = {
+  items: AdminUser[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
 
 async function readApiResponse<T>(response: Response): Promise<T> {
   if (!response.headers.get("content-type")?.includes("application/json")) {
@@ -58,6 +69,9 @@ export default function AdminUsersPage() {
     useState<(typeof roleFilters)[number]>("all");
   const [statusFilter, setStatusFilter] =
     useState<(typeof statusFilters)[number]>("all");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -70,21 +84,34 @@ export default function AdminUsersPage() {
       if (roleFilter !== "all") params.set("role", roleFilter);
       if (statusFilter !== "all") params.set("status", statusFilter);
       if (searchQuery.trim()) params.set("search", searchQuery.trim());
-      const query = params.toString() ? `?${params.toString()}` : "";
+      params.set("page", String(page));
+      params.set("limit", String(PAGE_SIZE));
 
-      const response = await fetch(`${apiUrl}/api/v1/admin/users${query}`, {
-        credentials: "include",
-      });
-      const data = await readApiResponse<AdminUser[] | { message?: string }>(
-        response,
+      const response = await fetch(
+        `${apiUrl}/api/v1/admin/users?${params.toString()}`,
+        {
+          credentials: "include",
+        },
       );
+      const data = await readApiResponse<
+        PaginatedUsersResponse | AdminUser[] | { message?: string }
+      >(response);
       if (!response.ok) {
         throw new Error(
-          (!Array.isArray(data) ? data.message : undefined) ??
+          (!Array.isArray(data) && "message" in data ? data.message : undefined) ??
             "Could not load users.",
         );
       }
-      setUsers(Array.isArray(data) ? data : []);
+      if (Array.isArray(data)) {
+        setUsers(data);
+        setTotal(data.length);
+        setTotalPages(1);
+      } else if ("items" in data) {
+        setUsers(data.items);
+        setTotal(data.total);
+        setTotalPages(data.totalPages);
+        if (data.page !== page) setPage(data.page);
+      }
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Could not load users.",
@@ -92,7 +119,7 @@ export default function AdminUsersPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [roleFilter, statusFilter, searchQuery]);
+  }, [roleFilter, statusFilter, searchQuery, page]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -208,7 +235,10 @@ export default function AdminUsersPage() {
             <button
               key={filter}
               type="button"
-              onClick={() => setRoleFilter(filter)}
+              onClick={() => {
+                setRoleFilter(filter);
+                setPage(1);
+              }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
                 roleFilter === filter
                   ? "bg-primary text-primary-foreground"
@@ -223,7 +253,10 @@ export default function AdminUsersPage() {
             <button
               key={filter}
               type="button"
-              onClick={() => setStatusFilter(filter)}
+              onClick={() => {
+                setStatusFilter(filter);
+                setPage(1);
+              }}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition ${
                 statusFilter === filter
                   ? "bg-[#23372b] text-white"
@@ -244,7 +277,10 @@ export default function AdminUsersPage() {
           <input
             type="search"
             value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
+            onChange={(event) => {
+              setSearchQuery(event.target.value);
+              setPage(1);
+            }}
             placeholder="Search name or email..."
             aria-label="Search users by name or email"
             className="h-10 w-full rounded-xl border border-[#e6e3d9] bg-[#fbfaf6] pl-9 pr-3.5 text-sm text-foreground outline-none transition focus:border-primary/60 focus:bg-white focus:ring-4 focus:ring-primary/10"
@@ -397,8 +433,40 @@ export default function AdminUsersPage() {
               </tbody>
             </table>
           </div>
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#eeece5] bg-[#fbfaf6] px-5 py-3.5 text-xs text-[#69756a] sm:flex-row sm:px-6">
+            <span>
+              Showing {(page - 1) * PAGE_SIZE + 1}–
+              {Math.min(page * PAGE_SIZE, total)} of {total} users
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                disabled={page <= 1 || isLoading}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#e6e3d9] bg-white px-3 py-1.5 font-semibold text-[#314136] transition hover:border-primary/40 disabled:opacity-50"
+              >
+                <ChevronLeft aria-hidden="true" size={14} />
+                Previous
+              </button>
+              <span className="px-2 font-medium text-[#23372b]">
+                Page {page} of {totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setPage((current) => Math.min(totalPages, current + 1))
+                }
+                disabled={page >= totalPages || isLoading}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#e6e3d9] bg-white px-3 py-1.5 font-semibold text-[#314136] transition hover:border-primary/40 disabled:opacity-50"
+              >
+                Next
+                <ChevronRight aria-hidden="true" size={14} />
+              </button>
+            </div>
+          </div>
         </section>
       )}
     </div>
   );
 }
+
