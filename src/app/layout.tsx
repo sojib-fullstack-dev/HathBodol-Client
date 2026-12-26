@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import AiAssistantWidget from "@/components/chat/ai-assistant-widget";
 import { Toaster } from "@/components/ui/toast";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         {children}
+        <AiAssistantWidget />
         <Toaster />
       </body>
     </html>
