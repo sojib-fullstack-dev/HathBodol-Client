@@ -11,7 +11,8 @@ type PaymentItem = {
   sellerName: string;
   amount: number;
   method: string;
-  status: "pending" | "paid" | "failed" | "refunded";
+  status: "pending" | "paid" | "failed" | "refunded" | "refund-required";
+  refundRequired?: boolean;
   createdAt: string;
 };
 
@@ -22,7 +23,14 @@ type PaymentsResponse = {
 };
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
-const statusFilters = ["all", "paid", "pending", "failed", "refunded"] as const;
+const statusFilters = [
+  "all",
+  "paid",
+  "pending",
+  "failed",
+  "refunded",
+  "refund-required",
+] as const;
 
 async function readApiResponse<T>(response: Response): Promise<T> {
   if (!response.headers.get("content-type")?.includes("application/json")) {
@@ -37,8 +45,18 @@ function taka(value: number) {
 
 function statusBadge(status: PaymentItem["status"]) {
   if (status === "paid") return "bg-[#edf5eb] text-[#397248]";
-  if (status === "failed" || status === "refunded") return "bg-[#f8ece5] text-[#9a5c48]";
+  if (
+    status === "failed" ||
+    status === "refunded" ||
+    status === "refund-required"
+  ) {
+    return "bg-[#f8ece5] text-[#9a5c48]";
+  }
   return "bg-[#fff4df] text-[#9b6b18]";
+}
+
+function readablePaymentStatus(status: PaymentItem["status"]) {
+  return status === "refund-required" ? "Refund required" : status;
 }
 
 export default function AdminPaymentsPage() {
@@ -242,7 +260,7 @@ export default function AdminPaymentsPage() {
                       <span
                         className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${statusBadge(payment.status)}`}
                       >
-                        {payment.status}
+                        {readablePaymentStatus(payment.status)}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-5 py-4 text-[#7c847b] sm:px-6">

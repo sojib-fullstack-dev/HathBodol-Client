@@ -7,6 +7,7 @@ import { ArrowRight, Eye, EyeOff, Heart, ShieldCheck, Sparkles } from "lucide-re
 import BrandMark from "@/components/layout/brand-mark";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
+import { getAuthReturnPath, getAuthRoute } from "@/lib/auth-return-path";
 
 function GoogleIcon() {
   return (
@@ -59,7 +60,7 @@ export default function SignInPage() {
       }
 
       toast.add({ title: "Welcome back", description: "You are signed in.", type: "success" });
-      router.replace("/");
+      router.replace(getAuthReturnPath());
       router.refresh();
     } catch (error) {
       toast.add({
@@ -78,8 +79,8 @@ export default function SignInPage() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: window.location.origin,
-        errorCallbackURL: `${window.location.origin}/sign-in`,
+        callbackURL: `${window.location.origin}${getAuthReturnPath()}`,
+        errorCallbackURL: `${window.location.origin}${getAuthRoute("/sign-in")}`,
       });
 
       if (error) {
@@ -152,6 +153,10 @@ export default function SignInPage() {
               New to HathBodol?{" "}
               <Link
                 href="/sign-up"
+                onClick={(event) => {
+                  event.preventDefault();
+                  router.push(getAuthRoute("/sign-up"));
+                }}
                 className="font-semibold text-primary transition hover:text-[#a95132]"
               >
                 Join free
@@ -263,7 +268,14 @@ export default function SignInPage() {
 
             <p className="mt-7 text-center text-sm text-muted-foreground">
               New to HathBodol?{" "}
-              <Link href="/sign-up" className="font-semibold text-primary transition hover:underline">
+              <Link
+                href="/sign-up"
+                onClick={(event) => {
+                  event.preventDefault();
+                  router.push(getAuthRoute("/sign-up"));
+                }}
+                className="font-semibold text-primary transition hover:underline"
+              >
                 Create an account
               </Link>
             </p>

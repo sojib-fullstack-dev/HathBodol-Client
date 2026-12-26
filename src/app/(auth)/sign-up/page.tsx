@@ -16,6 +16,7 @@ import {
 import BrandMark from "@/components/layout/brand-mark";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
+import { getAuthReturnPath, getAuthRoute } from "@/lib/auth-return-path";
 
 function GoogleIcon() {
   return (
@@ -98,7 +99,7 @@ export default function SignUpPage() {
       }
 
       toast.add({ title: "Account created", description: "Welcome to HathBodol.", type: "success" });
-      router.replace("/");
+      router.replace(getAuthReturnPath());
       router.refresh();
     } catch (error) {
       toast.add({
@@ -117,8 +118,8 @@ export default function SignUpPage() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: window.location.origin,
-        errorCallbackURL: `${window.location.origin}/sign-up`,
+        callbackURL: `${window.location.origin}${getAuthReturnPath()}`,
+        errorCallbackURL: `${window.location.origin}${getAuthRoute("/sign-up")}`,
         additionalData: { accountType },
       });
 
@@ -192,6 +193,10 @@ export default function SignUpPage() {
               Already a member?{" "}
               <Link
                 href="/sign-in"
+                onClick={(event) => {
+                  event.preventDefault();
+                  router.push(getAuthRoute("/sign-in"));
+                }}
                 className="font-semibold text-primary transition hover:text-[#a95132]"
               >
                 Sign in

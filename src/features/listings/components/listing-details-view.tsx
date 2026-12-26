@@ -121,20 +121,7 @@ export default function ListingDetailsView({ listingId }: { listingId: string })
   }
 
   function handleBuyNow() {
-    if (!session?.user) {
-      toast.add({
-        title: "Sign in required",
-        description: "Please sign in before continuing to checkout.",
-        type: "info",
-      });
-      router.push("/sign-in");
-      return;
-    }
-    toast.add({
-      title: "Checkout coming next",
-      description: "Stripe payment & checkout flow will be connected here next.",
-      type: "info",
-    });
+    router.push(`/checkout?listingId=${encodeURIComponent(listingId)}`);
   }
 
   if (isLoading) {
