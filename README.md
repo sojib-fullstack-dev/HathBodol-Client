@@ -74,7 +74,7 @@
 ### Authentication & Services
 - Better Auth
 - JWT
-- Stripe
+- SSlCommerz
 - Google Gemini API
 
 ## Project Structure
