@@ -110,7 +110,7 @@ export default function AdminUsersPage() {
 
     setIsUpdating(true);
     try {
-      const response = await fetch(`${apiUrl}/api/v1/admin/users/${user.id}/ban`, {
+      const response = await fetch(`${apiUrl}/api/v1/admin/users/${encodeURIComponent(user.id)}/ban`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -146,7 +146,7 @@ export default function AdminUsersPage() {
     setIsUpdating(true);
     try {
       const response = await fetch(
-        `${apiUrl}/api/v1/admin/users/${user.id}/promote`,
+        `${apiUrl}/api/v1/admin/users/${encodeURIComponent(user.id)}/promote`,
         {
           method: "PATCH",
           credentials: "include",
@@ -267,7 +267,7 @@ export default function AdminUsersPage() {
             />
           ))}
         </div>
-      ) : users.length === 0 ? (
+      ) : errorMessage ? null : users.length === 0 ? (
         <div className="rounded-2xl border border-[#e8e6dd] bg-white p-10 text-center">
           <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-[#f1f0e8] text-primary">
             <UsersRound aria-hidden="true" size={22} />
