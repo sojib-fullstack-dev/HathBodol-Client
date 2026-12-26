@@ -3,3 +3,4 @@ import AdminUsersPage from "@/features/dashboard/admin/components/admin-users-pa
 export default function AdminUsersRoute() {
   return <AdminUsersPage />;
 }
+
