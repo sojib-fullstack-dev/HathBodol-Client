@@ -29,21 +29,50 @@ export default function FeaturedListings() {
 
   useEffect(() => {
     let active = true;
-    void fetch(`${apiUrl}/api/v1/listings?featured=true&limit=4&sort=popular`)
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Could not load featured listings.");
-        const result: unknown = await response.json();
+
+    async function loadFeaturedListings() {
+      try {
+        const featuredResponse = await fetch(
+          `${apiUrl}/api/v1/listings?featured=true&limit=4&sort=popular`,
+        );
+        if (!featuredResponse.ok) {
+          throw new Error("Could not load featured listings.");
+        }
+        const featuredResult: unknown = await featuredResponse.json();
         if (
-          !result ||
-          typeof result !== "object" ||
-          !("items" in result) ||
-          !Array.isArray(result.items)
+          !featuredResult ||
+          typeof featuredResult !== "object" ||
+          !("items" in featuredResult) ||
+          !Array.isArray(featuredResult.items)
         ) {
           throw new Error("The featured listings response was invalid.");
         }
-        if (active) setListings(result.items as FeaturedListing[]);
-      })
-      .catch((error: unknown) => {
+
+        let combined = featuredResult.items as FeaturedListing[];
+
+        if (combined.length < 4) {
+          const fallbackResponse = await fetch(
+            `${apiUrl}/api/v1/listings?limit=8&sort=popular`,
+          );
+          if (fallbackResponse.ok) {
+            const fallbackResult: unknown = await fallbackResponse.json();
+            if (
+              fallbackResult &&
+              typeof fallbackResult === "object" &&
+              "items" in fallbackResult &&
+              Array.isArray(fallbackResult.items)
+            ) {
+              const existingIds = new Set(combined.map((item) => item.id));
+              const extras = (fallbackResult.items as FeaturedListing[]).filter(
+                (item) => !existingIds.has(item.id),
+              );
+              combined = [...combined, ...extras].slice(0, 4);
+            }
+          }
+        }
+
+        if (active) setListings(combined);
+      } catch (error: unknown) {
         if (active) {
           setErrorMessage(
             error instanceof Error
@@ -51,10 +80,12 @@ export default function FeaturedListings() {
               : "Could not load featured listings.",
           );
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
+      }
+    }
+
+    void loadFeaturedListings();
     return () => {
       active = false;
     };
